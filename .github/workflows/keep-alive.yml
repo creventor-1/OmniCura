@@ -1,0 +1,20 @@
+name: Notary Keep Alive
+
+on:
+  schedule:
+    # Run every 10 minutes to prevent Render free instance from idling
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send keep-alive ping to Render Notary
+        run: |
+          echo "Sending keep-alive ping to https://omnicura-notary.onrender.com/health ..."
+          RESPONSE=$(curl -s -w "\n%{http_code}" --max-time 45 https://omnicura-notary.onrender.com/health)
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response Body: $BODY"
