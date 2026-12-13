@@ -419,7 +419,8 @@ async function initWallet() {
       attempt += 1;
       console.log(`[notary] ${firstRun ? "Restoring wallet from seed" : "Opening wallet"} (${cfg.chain}, ${cfg.server}) (attempt ${attempt}) …`);
 
-      const res = await runZingo(["--waitsync", "addresses"], { withSeed: firstRun, timeoutMs: 30 * 60_000 });
+      // Healthy restore takes ~2–4 min; 8 min caps stalled Nym mixnet circuits without waiting 30 min.
+      const res = await runZingo(["--waitsync", "addresses"], { withSeed: firstRun, timeoutMs: 8 * 60_000 });
       if (res.notFound) {
         state.reason = `zingo-cli not found at "${cfg.cli}". Set ZINGO_CLI_PATH.`;
         console.error(`[notary] ${state.reason}`);
@@ -436,7 +437,7 @@ async function initWallet() {
               try { fs.rmSync(path.join(cfg.dataDir, file), { recursive: true, force: true }); } catch {}
             }
           }
-          const restoreRes = await runZingo(["--waitsync", "addresses"], { withSeed: true, timeoutMs: 30 * 60_000 });
+          const restoreRes = await runZingo(["--waitsync", "addresses"], { withSeed: true, timeoutMs: 8 * 60_000 });
           if (restoreRes.ok) {
             state.walletAddresses = Array.from(new Set(restoreRes.stdout.match(/\b(?:utest1|u1|ztestsapling|zs|tm|t1)[0-9a-z]{20,}\b/gi) || []));
             state.ownsNotaryAddress = restoreRes.stdout.includes(cfg.notaryAddress) ? true : false;
