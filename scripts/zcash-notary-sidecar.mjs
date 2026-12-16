@@ -239,9 +239,9 @@ const state = {
   walletAddresses: [],
 };
 
-// Every zingo-cli call opens a mixnet session and syncs, which takes ~1–2 minutes.
-// So the balance is refreshed in the background and /status answers from this cache.
-const WALLET_REFRESH_MS = 3 * 60_000;
+// Every zingo-cli call opens a Nym mixnet session and syncs (~1–2 min + mixnet bandwidth).
+// Refresh only on startup, after an anchor, or on-demand when /status cache is older than 30 min.
+const WALLET_REFRESH_MS = 30 * 60_000;
 const walletCache = { data: null, checkedAt: 0, error: null, refreshing: null };
 
 function refreshWalletStatus() {
@@ -451,9 +451,6 @@ async function initWallet() {
         console.log(`[notary] ${state.reason}`);
 
         refreshWalletStatus();
-        setInterval(() => {
-          if (inflightAnchors.size === 0 && state.ready) refreshWalletStatus();
-        }, WALLET_REFRESH_MS).unref();
         break;
       }
 

@@ -6,7 +6,8 @@ FROM rust:1-bookworm AS build
 # Tolerate flaky networks during the (large) dependency download.
 ENV CARGO_NET_RETRY=10 \
     CARGO_HTTP_TIMEOUT=120 \
-    CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse
+    CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse \
+    CARGO_BUILD_JOBS=2
 RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential gcc libsqlite3-dev pkg-config protobuf-compiler git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
